@@ -56,7 +56,12 @@ pub fn is_active() -> bool {
 }
 
 /// Keeps a helper window out of every screen read, so it never shows up in a pick or palette.
+/// This also hides it from screenshots and recorders. Dev builds skip it when
+/// TINKA_ALLOW_CAPTURE=1, for documentation screenshots; release builds ignore the variable.
 pub fn exclude_from_capture(w: &WebviewWindow) {
+    if cfg!(debug_assertions) && std::env::var("TINKA_ALLOW_CAPTURE").is_ok_and(|v| v == "1") {
+        return;
+    }
     if let Ok(hwnd) = w.hwnd() {
         unsafe {
             let _ = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
