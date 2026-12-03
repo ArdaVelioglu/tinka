@@ -64,6 +64,19 @@
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "resizable": false
+      },
+      {
+        "label": "settings",
+        "title": "Tinka settings",
+        "width": 360,
+        "height": 230,
+        "visible": false,
+        "center": true,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "theme": "Dark",
+        "backgroundColor": "#121215"
       }
     ],
     "security": {
