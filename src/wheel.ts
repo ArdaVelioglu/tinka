@@ -54,7 +54,7 @@ wheel.innerHTML = `
     <circle class="base" cx="${C}" cy="${C}" r="${R}"/>
     ${parts.join("")}
     <circle class="hub" cx="${C}" cy="${C}" r="${r - 5}"/>
-    <image class="hub-logo" href="${logoUrl}" x="${C - 13}" y="${C - 13}" width="26" height="26"/>
+    <image class="hub-logo" href="${logoUrl}" x="${C - 16.5}" y="${C - 16.5}" width="33" height="33"/>
     <text class="hub-text" x="${C}" y="${C + 3}"></text>
   </svg>`;
 
