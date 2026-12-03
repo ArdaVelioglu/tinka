@@ -81,6 +81,77 @@ body {
   stroke: rgba(255, 255, 255, 0.06);
 }
 
+/* Picker magnifier window (136x168) */
+body.magnifier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-top: 4px;
+  box-sizing: border-box;
+}
+
+.lens {
+  position: relative;
+  width: 121px; /* 11 px per magnified pixel */
+  height: 121px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #121215;
+  outline: 1px solid rgba(255, 255, 255, 0.35);
+  background: #121215;
+}
+
+.lens canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.lens .cell {
+  position: absolute;
+  left: 55px;
+  top: 55px;
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 999px;
+  background: #121215;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f1f1f4;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+/* After a pick the lens hides and the pill becomes the "Copied" toast, near where the lens was. */
+body.magnifier.toast .lens {
+  display: none;
+}
+
+body.magnifier.toast {
+  justify-content: center;
+}
+
 .hub-text {
   fill: #6c6c78;
   font-size: 11px;

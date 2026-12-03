@@ -17,6 +17,11 @@ The hotkey is **Ctrl+Alt+C**, which toggles the wheel; Esc also hides it. It is 
 
 Results appear as a small card with color swatches and hex codes. Clicking a swatch copies its hex.
 
+## Screen reading (decided in step 4)
+- GDI `BitBlt` from the screen DC, using physical virtual-desktop coordinates. tao makes the process per-monitor-v2 DPI aware, so `GetCursorPos`, hook points and GDI reads all agree across scaling levels and monitors without conversion.
+- During a screen session, a `WH_MOUSE_LL` hook swallows the clicks so the app underneath never sees them. Esc is registered as a global shortcut only for the duration of the session.
+- One web page serves every window; `src/main.ts` dispatches on the window label.
+
 ## Rules
 - Build one step at a time. The user tests each step on their Windows PC before the next one starts.
 - Make no network calls and add no telemetry. Prefer official Tauri plugins and keep dependencies minimal.
@@ -25,7 +30,7 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 1. [x] Scaffold + runs
 2. [x] Hotkey opens a transparent wheel window at the cursor
 3. [x] Wheel UI with 3 hoverable segments
-4. [ ] Picker mode
+4. [x] Picker mode
 5. [ ] Region mode + palette algorithm
 6. [ ] Image drop + clipboard
 7. [ ] Polish, icon, README, GitHub release
