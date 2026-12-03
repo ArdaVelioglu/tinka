@@ -16,17 +16,15 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
-use crate::palette::palette;
+use crate::palette::{palette, MAX_COLORS};
 
 /// Pixels across the magnifier grid (odd, so there is a center pixel).
 const N: i32 = 11;
 /// Window sizes in logical px; must match tauri.conf.json.
 const MAG: (f64, f64) = (136.0, 168.0);
-pub const CARD: (f64, f64) = (184.0, 248.0);
+const CARD: (f64, f64) = (184.0, 312.0);
 /// Logical px between the cursor and the magnifier, so it never covers the pixels it reads.
 const OFFSET: f64 = 24.0;
-/// Most swatches a palette shows.
-pub const COLORS: usize = 6;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Mode {
@@ -201,7 +199,7 @@ fn finish(app: &AppHandle, mode: Mode, done: Option<(POINT, POINT)>) {
                 return; // a click, not a drag
             }
             if let Some(px) = grab(x, y, w, h) {
-                show_card(app, up, &palette(&px, COLORS));
+                show_card(app, up, &palette(&px, MAX_COLORS));
             }
         }
     }

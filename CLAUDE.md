@@ -38,4 +38,10 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 ## Backlog
 - [x] Result card stays open on focus loss (closes with Esc, X or the hotkey)
 - [x] Result card is draggable
-- [ ] Palette quality: TODO, the user will add the details
+- [ ] Palette performance: downscale before clustering (long side about 400 px). Target under 1–2 s for a 24 MP image, with decoding off the UI thread. A 6000×4000 JPEG took about 7 s.
+- [ ] Palette quality:
+  - merge perceptually close colors (delta E in Lab), so there are no near-duplicate swatches like #24C8DB and #24C7DB
+  - each swatch is a real representative color of its cluster, not a mean of mixed hues
+  - extra weight for saturated, distinct colors, so small but important colors survive
+  - optionally drop a dominant flat background
+  - Regression: on the 24 MP test image (blue-to-sand gradient, red, green and yellow blocks, an orange circle, a near-black square), red, green, yellow, orange and near-black must be separate swatches. The lion logo (black and vivid red on near-white) gave four whites, pink for the red and brown for the black. Also check a flat logo, a photo and a gradient.

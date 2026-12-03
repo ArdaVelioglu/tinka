@@ -51,23 +51,17 @@ fn start_region(app: AppHandle) {
 /// Palette of an image file dropped on the wheel. Async so decoding runs off the UI thread.
 #[tauri::command]
 async fn image_palette_file(app: AppHandle, path: String) -> Result<(), String> {
-    let img = image::ImageReader::open(&path)
-        .and_then(|r| r.with_guessed_format())
-        .map_err(|_| "Can't open")?
-        .decode()
-        .map_err(|_| "Not an image")?;
-    show_image_palette(&app, img.to_rgba8().as_raw())
+    show_image_palette(&app, palette::from_file(&path)?)
 }
 
 /// Palette of the image on the clipboard (e.g. a copied screenshot or an image copied in a browser).
 #[tauri::command]
 async fn image_palette_clipboard(app: AppHandle) -> Result<(), String> {
     let img = app.clipboard().read_image().map_err(|_| "No image")?;
-    show_image_palette(&app, img.rgba())
+    show_image_palette(&app, palette::from_rgba(img.width(), img.height(), img.rgba().to_vec()))
 }
 
-fn show_image_palette(app: &AppHandle, rgba: &[u8]) -> Result<(), String> {
-    let colors = palette::palette_rgba(rgba, screen::COLORS);
+fn show_image_palette(app: &AppHandle, colors: Vec<[u8; 3]>) -> Result<(), String> {
     if colors.is_empty() {
         return Err("Empty image".into());
     }
