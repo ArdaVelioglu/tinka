@@ -61,18 +61,39 @@ wheel.innerHTML = `
 const hubText = wheel.querySelector<SVGTextElement>(".hub-text")!;
 const imageSeg = wheel.querySelector<SVGGElement>('.seg[data-id="image"]')!;
 
-/** Short message in the hub, e.g. "No image" when the clipboard holds none. */
-function say(msg: string) {
-  hubText.textContent = msg;
+/** Short message in the hub, wrapped to fit, e.g. "No image" when the clipboard holds none. */
+function say(msg: unknown) {
+  const lines: string[] = [];
+  for (const word of String(msg).split(" ")) {
+    const last = lines.length - 1;
+    if (last >= 0 && (lines[last] + " " + word).length <= 12) lines[last] += " " + word;
+    else lines.push(word);
+  }
+  hubText.replaceChildren(
+    ...lines.map((line, i) => {
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+      t.setAttribute("x", String(C));
+      t.setAttribute("dy", i === 0 ? `${-(lines.length - 1) * 0.6}em` : "1.2em");
+      t.textContent = line;
+      return t;
+    }),
+  );
   hubText.classList.add("msg");
   hubText.style.fill = imageSeg.style.getPropertyValue("--accent");
+}
+
+/** After a card is shown: hide the wheel, first letting a note like "Using first image only" be read. */
+function shown(note: string | null) {
+  if (!note) return getCurrentWindow().hide();
+  say(note);
+  setTimeout(() => getCurrentWindow().hide(), 1500);
 }
 
 function pick(seg: Element) {
   const id = seg.getAttribute("data-id");
   if (id === "picker") return invoke("start_picker");
   if (id === "region") return invoke("start_region");
-  invoke("image_palette_clipboard").catch(say);
+  invoke<string | null>("image_palette_clipboard").then(shown, say);
 }
 
 // Files dropped on the wheel: Tauri gives paths and the position in physical px.
@@ -84,7 +105,7 @@ getCurrentWebview().onDragDropEvent(({ payload }) => {
       ?.closest(".seg") === imageSeg;
   imageSeg.classList.toggle("drop", over && payload.type !== "drop");
   if (payload.type === "drop" && over && payload.paths.length) {
-    invoke("image_palette_file", { path: payload.paths[0] }).catch(say);
+    invoke<string | null>("image_palette_files", { paths: payload.paths }).then(shown, say);
   }
 });
 

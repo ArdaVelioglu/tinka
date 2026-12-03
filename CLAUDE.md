@@ -38,6 +38,8 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 ## Backlog
 - [x] Result card stays open on focus loss (closes with Esc, X or the hotkey)
 - [x] Result card is draggable
+- [x] Multi-file drop on Image: use the first file that is an image (up to 32 are checked) and show "Using first image only"; "Not an image" if none is
+- [ ] Batch mode (one card per image)
 - [ ] Palette performance: downscale before clustering (long side about 400 px). Target under 1–2 s for a 24 MP image, with decoding off the UI thread. A 6000×4000 JPEG took about 7 s.
 - [ ] Palette quality:
   - merge perceptually close colors (delta E in Lab), so there are no near-duplicate swatches like #24C8DB and #24C7DB

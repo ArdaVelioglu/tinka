@@ -48,25 +48,29 @@ fn start_region(app: AppHandle) {
     start(app, Mode::Region);
 }
 
-/// Palette of an image file dropped on the wheel. Async so decoding runs off the UI thread.
+/// Shown in the wheel when several files were given and only the first image is used.
+const FIRST_ONLY: &str = "Using first image only";
+
+/// Palette of the first image among files dropped on the wheel. Async so decoding runs off the
+/// UI thread. Returns a note for the wheel to show, if any.
 #[tauri::command]
-async fn image_palette_file(app: AppHandle, path: String) -> Result<(), String> {
-    show_image_palette(&app, palette::from_file(&path)?)
+async fn image_palette_files(app: AppHandle, paths: Vec<String>) -> Result<Option<&'static str>, String> {
+    show_image_palette(&app, palette::from_first_image(&paths)?)?;
+    Ok((paths.len() > 1).then_some(FIRST_ONLY))
 }
 
 /// Palette of the image on the clipboard (e.g. a copied screenshot or an image copied in a browser).
 #[tauri::command]
-async fn image_palette_clipboard(app: AppHandle) -> Result<(), String> {
+async fn image_palette_clipboard(app: AppHandle) -> Result<Option<&'static str>, String> {
     let img = app.clipboard().read_image().map_err(|_| "No image")?;
-    show_image_palette(&app, palette::from_rgba(img.width(), img.height(), img.rgba().to_vec()))
+    show_image_palette(&app, palette::from_rgba(img.width(), img.height(), img.rgba().to_vec()))?;
+    Ok(None)
 }
 
+/// Shows the card beside the cursor. The wheel hides itself afterwards, after any note.
 fn show_image_palette(app: &AppHandle, colors: Vec<[u8; 3]>) -> Result<(), String> {
     if colors.is_empty() {
         return Err("Empty image".into());
-    }
-    if let Some(w) = app.get_webview_window("main") {
-        let _ = w.hide();
     }
     let p = app.cursor_position().map_err(|e| e.to_string())?;
     let at = windows::Win32::Foundation::POINT { x: p.x as i32, y: p.y as i32 };
@@ -109,7 +113,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![start_picker, start_region, image_palette_file, image_palette_clipboard, copy])
+        .invoke_handler(tauri::generate_handler![start_picker, start_region, image_palette_files, image_palette_clipboard, copy])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

@@ -12,6 +12,8 @@
 //!    Dampened area and the saturation boost keep small vivid colors; isolation keeps distinct
 //!    colors (a black square) ahead of the many neighbouring tones of a gradient.
 
+use std::path::Path;
+
 use image::{imageops, DynamicImage, RgbaImage};
 
 /// Most swatches a palette has.
@@ -31,8 +33,17 @@ const BLEND_DE: f32 = 6.0;
 /// A cluster with at least this share is the background.
 const BACKGROUND_SHARE: f32 = 0.5;
 
+/// Most files looked at in one drop or clipboard file list, so a huge selection can't stall.
+const MAX_FILES: usize = 32;
+
+/// Palette of the first of `paths` that is an image. Folders, non-images and broken files
+/// are skipped; errors only when none of the first `MAX_FILES` is an image.
+pub fn from_first_image<P: AsRef<Path>>(paths: &[P]) -> Result<Vec<[u8; 3]>, String> {
+    paths.iter().take(MAX_FILES).find_map(|p| from_file(p).ok()).ok_or_else(|| "Not an image".into())
+}
+
 /// Palette of an image file, any format the `image` crate reads. Slow part is decoding.
-pub fn from_file(path: &str) -> Result<Vec<[u8; 3]>, String> {
+pub fn from_file(path: impl AsRef<Path>) -> Result<Vec<[u8; 3]>, String> {
     let img = image::ImageReader::open(path)
         .and_then(|r| r.with_guessed_format())
         .map_err(|_| "Can't open")?
@@ -342,6 +353,23 @@ mod tests {
         assert!(from_rgba(1, 1, vec![0, 0, 0, 0]).is_empty());
     }
 
+    #[test]
+    fn first_image_skips_folders_and_non_images() {
+        let dir = std::env::temp_dir().join(format!("palet-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let txt = dir.join("a.txt");
+        let empty = dir.join("b.png"); // zero bytes, image extension
+        let png = dir.join("c.png");
+        std::fs::write(&txt, "hello").unwrap();
+        std::fs::write(&empty, "").unwrap();
+        RgbaImage::from_pixel(8, 8, image::Rgba([10, 200, 30, 255])).save(&png).unwrap();
+
+        assert_eq!(from_first_image(&[&txt, &dir, &empty, &png]), Ok(vec![[10, 200, 30]]));
+        assert_eq!(from_first_image(&[&txt, &empty]), Err("Not an image".to_string()));
+        assert!(from_first_image::<&Path>(&[]).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     /// Real files, timed. Run: `$env:PALET_IMAGES="a.jpg;b.png"; cargo test --release real_images -- --ignored --nocapture`
     #[test]
     #[ignore]
@@ -349,9 +377,11 @@ mod tests {
         let paths = std::env::var("PALET_IMAGES").expect("set PALET_IMAGES to ;-separated image paths");
         for path in paths.split(';') {
             let t = std::time::Instant::now();
-            let got = from_file(path).unwrap();
-            let hex: Vec<String> = got.iter().map(|c| format!("#{:02X}{:02X}{:02X}", c[0], c[1], c[2])).collect();
-            println!("{:>6} ms  {}  {}", t.elapsed().as_millis(), hex.join(" "), path);
+            let out = match from_file(path) {
+                Ok(got) => got.iter().map(|c| format!("#{:02X}{:02X}{:02X}", c[0], c[1], c[2])).collect::<Vec<_>>().join(" "),
+                Err(e) => format!("Err({e})"),
+            };
+            println!("{:>6} ms  {}  {}", t.elapsed().as_millis(), out, path);
         }
     }
 }
