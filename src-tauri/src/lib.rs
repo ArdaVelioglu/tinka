@@ -2,7 +2,9 @@ mod palette;
 mod screen;
 
 use screen::Mode;
-use tauri::{AppHandle, Manager, PhysicalPosition};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, PhysicalPosition, WindowEvent};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
@@ -17,18 +19,57 @@ fn toggle_wheel(app: &AppHandle) {
             return;
         }
     }
-    let Some(w) = app.get_webview_window("main") else { return };
-    if w.is_visible().unwrap_or(false) {
-        let _ = w.hide();
+    if let Some(w) = app.get_webview_window("main") {
+        if w.is_visible().unwrap_or(false) {
+            let _ = w.hide();
+            return;
+        }
+    }
+    show_wheel(app, false);
+}
+
+/// Shows the wheel centered on the cursor. From the tray the cursor is on the taskbar, so
+/// `clamp` pulls the wheel up into the work area; the hotkey keeps the plain placement.
+fn show_wheel(app: &AppHandle, clamp: bool) {
+    if screen::is_active() {
         return;
     }
+    let Some(w) = app.get_webview_window("main") else { return };
     if let (Ok(p), Ok(size)) = (app.cursor_position(), w.outer_size()) {
         let x = p.x as i32 - size.width as i32 / 2;
         let y = p.y as i32 - size.height as i32 / 2;
         let _ = w.set_position(PhysicalPosition::new(x, y));
+        if clamp {
+            screen::clamp_on_screen(&w);
+        }
     }
     let _ = w.show();
     let _ = w.set_focus();
+}
+
+/// Tray icon: left click or "Open wheel" shows the wheel; "Quit" is the only way to exit.
+fn tray(app: &tauri::App) -> tauri::Result<()> {
+    let open = MenuItem::with_id(app, "open", "Open wheel", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    // shortcut: one 32 px image that Windows scales to the tray size; ship an ICO with 16/20/24 if it blurs.
+    let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray/32x32.png"))?;
+    TrayIconBuilder::with_id("tinka")
+        .icon(icon)
+        .tooltip("Tinka (Ctrl+Alt+C)")
+        .menu(&Menu::with_items(app, &[&open, &quit])?)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, e| match e.id.as_ref() {
+            "open" => show_wheel(app, true),
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|t, e| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
+                show_wheel(t.app_handle(), true);
+            }
+        })
+        .build(app)?;
+    Ok(())
 }
 
 fn start(app: AppHandle, mode: Mode) {
@@ -130,6 +171,7 @@ pub fn run() {
         )
         .setup(move |app| {
             app.global_shortcut().register(hotkey)?;
+            tray(app)?;
             for label in ["magnifier", "selection"] {
                 if let Some(w) = app.get_webview_window(label) {
                     screen::exclude_from_capture(&w);
@@ -137,6 +179,13 @@ pub fn run() {
                 }
             }
             Ok(())
+        })
+        // Alt+F4 or any other close only hides a window; the app keeps running in the tray.
+        .on_window_event(|w, e| {
+            if let WindowEvent::CloseRequested { api, .. } = e {
+                api.prevent_close();
+                let _ = w.hide();
+            }
         })
         .invoke_handler(tauri::generate_handler![start_picker, start_region, image_palette_files, image_palette_clipboard, keep_on_screen, copy])
         .run(tauri::generate_context!())

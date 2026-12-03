@@ -12,7 +12,7 @@ Tinka is a free, open-source (MIT) color palette tool for **Windows only**. No a
 ## Step 7 sub-steps (one at a time, commit after each, then stop for the user's test)
 1. [x] Rename, colors and logo in the wheel center
 2. [x] App icon set
-3. [ ] Tray icon with a menu: "Open wheel", "Quit". Closing the wheel must not quit the app.
+3. [x] Tray icon with a menu: "Open wheel", "Quit". Closing the wheel must not quit the app.
 4. [ ] Remove leftover Tauri template files and text (welcome page, default icons, unused deps)
 5. [ ] LICENSE (MIT, copyright Arda Velioglu) and README (a one-line description, "color palette tool for Windows"; what it does; the Ctrl+Alt+C hotkey; the three modes; a SmartScreen note because the build is unsigned; build instructions)
 6. [ ] Windows installer via `tauri build` (NSIS or MSI); report the output path and size

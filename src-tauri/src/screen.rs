@@ -256,6 +256,11 @@ pub fn keep_on_screen(win: &WebviewWindow) {
         }
         std::thread::sleep(Duration::from_millis(10));
     }
+    clamp_on_screen(win);
+}
+
+/// Moves the window fully inside the work area of the monitor its center is on.
+pub fn clamp_on_screen(win: &WebviewWindow) {
     let (Ok(pos), Ok(size)) = (win.outer_position(), win.outer_size()) else { return };
     let (w, h) = (size.width as i32, size.height as i32);
     let center = ((pos.x + w / 2) as f64, (pos.y + h / 2) as f64);
