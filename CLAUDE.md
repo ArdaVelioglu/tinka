@@ -3,7 +3,7 @@
 Tinka is a free, open-source (MIT) color palette tool for **Windows only**. No accounts, no network access: everything runs locally.
 
 ## Name and brand (final)
-- Product name **Tinka**. The repo, package and crate name is `tinka` (lib `tinka_lib`), and the app id is `dev.tinka.app`. The GitHub repo is already renamed to `tinka` (github.com/ArdaVelioglu/tinka, private) and `origin` points to it; the local folder is still `palet`.
+- Product name **Tinka**. The repo, package and crate name is `tinka` (lib `tinka_lib`), and the app id is `dev.tinka.app`. The GitHub repo is already renamed to `tinka` (github.com/ArdaVelioglu/tinka, public) and `origin` points to it; the local folder is still `palet`.
 - Colors: a neutral dark base with one accent. Every color is a CSS variable in `src/styles.css`: `--accent` #A9B8F5, `--accent-soft` rgba(169,184,245,0.28) for the hovered segment fill, and `--surface`, `--surface-raised`, `--text`, `--text-dim` plus a few border/contrast helpers.
 - The accent is used **only** for the hovered or active wheel segment (soft fill, icon and label), the center logo, the copied swatch's outline on the card, and focus rings. Everything else is gray.
 - Logo: a "small t" mark in `src/assets/tinka-logo.svg` (tight-cropped viewBox `10.5 5.5 31 36`, stroke #A9B8F5), shown at 33 px in the wheel's hub. Hub messages ("No image", ...) replace it while they show.
@@ -68,7 +68,6 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
   - Regression: on the 24 MP test image (blue-to-sand gradient, red, green and yellow blocks, an orange circle, a near-black square), red, green, yellow, orange and near-black must be separate swatches. The lion logo (black and vivid red on near-white) gave four whites, pink for the red and brown for the black. Also check a flat logo, a photo and a gradient.
 
 ## Next session
-What is really left:
-- Make the repo public (the user does this).
-- Publish the draft v0.1.0 release (this creates the `v0.1.0` tag).
+- The repo is public: https://github.com/ArdaVelioglu/tinka
+- v0.1.0 is published as a pre-release with the installer (tag `v0.1.0` on 251329c): https://github.com/ArdaVelioglu/tinka/releases/tag/v0.1.0
 - Optional, later: batch mode (one card per image); code signing via SignPath.
