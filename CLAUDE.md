@@ -2,6 +2,12 @@
 
 Free, open-source (MIT) color palette tool for **Windows only**. No accounts, no network access: everything runs locally.
 
+## Next session
+1. Test the card drag and the wheel drag (Backlog), and tick them once confirmed.
+2. Decide the final project name. "palet" is a placeholder: it is used in package.json, Cargo.toml, tauri.conf.json (productName, identifier `dev.palet.app`), window titles, the hub label and the GitHub repo name.
+3. Step 7: app icon; tray icon with a Quit menu (today the app can only be stopped from the terminal); clean up template leftovers (macOS/mobile icons, README, `.vscode`); Windows installer (`npm run tauri build`, NSIS/MSI); README with screenshots and the hotkey; MIT LICENSE file; GitHub release.
+4. Backlog items still open (see below).
+
 ## Stack
 - Tauri v2, with a Rust backend in `src-tauri/`
 - Vanilla TypeScript frontend built with Vite (`src/`, `index.html`). No UI framework.
