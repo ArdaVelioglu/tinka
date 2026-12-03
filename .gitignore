@@ -23,3 +23,8 @@ dist-ssr
 *.sw?
 
 .serena/
+
+# Secrets and local agent settings
+.env
+.env.*
+.claude/
