@@ -59,12 +59,17 @@ async fn image_palette_files(app: AppHandle, paths: Vec<String>) -> Result<Optio
     Ok((paths.len() > 1).then_some(FIRST_ONLY))
 }
 
-/// Palette of the image on the clipboard (e.g. a copied screenshot or an image copied in a browser).
+/// Palette of the clipboard: image data (a screenshot, "Copy image" in a browser) or, failing
+/// that, the first image among files copied in File Explorer (a CF_HDROP file list).
 #[tauri::command]
 async fn image_palette_clipboard(app: AppHandle) -> Result<Option<&'static str>, String> {
-    let img = app.clipboard().read_image().map_err(|_| "No image")?;
-    show_image_palette(&app, palette::from_rgba(img.width(), img.height(), img.rgba().to_vec()))?;
-    Ok(None)
+    if let Ok(img) = app.clipboard().read_image() {
+        show_image_palette(&app, palette::from_rgba(img.width(), img.height(), img.rgba().to_vec()))?;
+        return Ok(None);
+    }
+    let files = arboard::Clipboard::new().and_then(|mut c| c.get().file_list()).map_err(|_| "No image")?;
+    show_image_palette(&app, palette::from_first_image(&files).map_err(|_| "No image")?)?;
+    Ok((files.len() > 1).then_some(FIRST_ONLY))
 }
 
 /// Shows the card beside the cursor. The wheel hides itself afterwards, after any note.
@@ -81,6 +86,19 @@ fn show_image_palette(app: &AppHandle, colors: Vec<[u8; 3]>) -> Result<(), Strin
 #[tauri::command]
 fn copy(app: AppHandle, text: String) {
     let _ = app.clipboard().write_text(text);
+}
+
+#[cfg(test)]
+mod tests {
+    /// Reads a file list from the real clipboard. Run after `Set-Clipboard -Path a.txt,b.jpg`:
+    /// `cargo test clipboard_file_list -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn clipboard_file_list() {
+        let files = arboard::Clipboard::new().unwrap().get().file_list().unwrap();
+        println!("files: {files:?}");
+        println!("palette: {:?}", crate::palette::from_first_image(&files));
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
