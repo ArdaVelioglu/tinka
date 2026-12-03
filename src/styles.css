@@ -202,9 +202,13 @@ body.card {
   font-weight: 600;
 }
 
+.card-box,
+.card-title {
+  cursor: grab;
+}
+
 .card-title {
   align-items: center;
-  cursor: grab;
 }
 
 .card-title span {
@@ -213,7 +217,6 @@ body.card {
   color: #6c6c78;
   font-size: 10px;
   font-weight: 500;
-  pointer-events: none; /* let the drag region underneath get the press */
 }
 
 .close {

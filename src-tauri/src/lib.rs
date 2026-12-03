@@ -83,6 +83,13 @@ fn show_image_palette(app: &AppHandle, colors: Vec<[u8; 3]>) -> Result<(), Strin
     Ok(())
 }
 
+/// Called by the card right after it starts a mouse drag; snaps it back on screen on release.
+/// The wait for the button runs on a blocking thread, off the UI thread.
+#[tauri::command]
+async fn keep_on_screen(window: tauri::WebviewWindow) {
+    let _ = tauri::async_runtime::spawn_blocking(move || screen::keep_on_screen(&window)).await;
+}
+
 #[tauri::command]
 fn copy(app: AppHandle, text: String) {
     let _ = app.clipboard().write_text(text);
@@ -131,7 +138,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![start_picker, start_region, image_palette_files, image_palette_clipboard, copy])
+        .invoke_handler(tauri::generate_handler![start_picker, start_region, image_palette_files, image_palette_clipboard, keep_on_screen, copy])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

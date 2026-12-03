@@ -5,7 +5,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 document.body.className = "card";
 document.body.innerHTML = `
   <div class="card-box">
-    <div class="card-title" data-tauri-drag-region>
+    <div class="card-title">
       Palette <span>click to copy</span>
       <button class="close" aria-label="Close">
         <svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 2l8 8M10 2l-8 8"/></svg>
@@ -29,9 +29,34 @@ listen<string[]>("palette", ({ payload }) => {
   rows.querySelector("button")?.focus();
 });
 
+// Drag from anywhere: a press that moves more than DRAG_PX hands the move to Windows; a press
+// that doesn't stays a click. The X button only ever clicks.
+const DRAG_PX = 4;
+let press: { x: number; y: number } | null = null;
+let dragged = false;
+
+document.querySelector(".card-box")!.addEventListener("pointerdown", (e) => {
+  const p = e as PointerEvent;
+  if (p.button !== 0 || (p.target as Element).closest(".close")) return;
+  press = { x: p.screenX, y: p.screenY };
+  dragged = false;
+});
+
+window.addEventListener("pointermove", (e) => {
+  if (!press || !(e.buttons & 1)) return;
+  if (Math.hypot(e.screenX - press.x, e.screenY - press.y) <= DRAG_PX) return;
+  press = null;
+  dragged = true;
+  getCurrentWindow().startDragging();
+  invoke("keep_on_screen"); // waits for the release, then snaps the card back fully on screen
+});
+
+window.addEventListener("pointerup", () => (press = null));
+
 rows.addEventListener("click", async (e) => {
   const row = (e.target as Element).closest<HTMLButtonElement>(".row");
-  if (!row) return;
+  // A mouse click that ended a drag doesn't copy; keyboard clicks (detail 0) always do.
+  if (!row || (dragged && e.detail !== 0)) return;
   const hex = row.dataset.hex!;
   await invoke("copy", { text: hex });
   const code = row.querySelector(".code")!;

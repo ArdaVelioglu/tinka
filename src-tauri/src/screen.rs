@@ -14,6 +14,7 @@ use windows::Win32::Foundation::{LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::GetCurrentThreadId;
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 use crate::palette::{palette, MAX_COLORS};
@@ -228,14 +229,55 @@ fn rect(a: POINT, b: POINT) -> (i32, i32, i32, i32) {
 fn place(app: &AppHandle, win: &WebviewWindow, p: POINT, size: (f64, f64)) {
     let Ok(Some(m)) = app.monitor_from_point(p.x as f64, p.y as f64) else { return };
     let s = m.scale_factor();
-    let (pos, msize) = (m.position(), m.size());
     let (x, y) = beside(
         (p.x, p.y),
-        (pos.x, pos.y, msize.width as i32, msize.height as i32),
+        area(&m),
         ((size.0 * s) as i32, (size.1 * s) as i32),
         (OFFSET * s) as i32,
     );
     let _ = win.set_position(PhysicalPosition::new(x, y));
+}
+
+/// (x, y, w, h) of a monitor's work area: the screen minus the taskbar.
+fn area(m: &tauri::Monitor) -> (i32, i32, i32, i32) {
+    let a = m.work_area();
+    (a.position.x, a.position.y, a.size.width as i32, a.size.height as i32)
+}
+
+/// After the user drags `win` with the mouse: waits for the button to go up (Windows runs the
+/// move itself), then moves the window back fully inside the work area of the monitor its
+/// center is on. Coordinates are physical, so this holds at any scaling.
+pub fn keep_on_screen(win: &WebviewWindow) {
+    // The primary button, which is the physical right one when buttons are swapped.
+    let button = if unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0 { VK_RBUTTON } else { VK_LBUTTON };
+    for _ in 0..3000 {
+        if unsafe { GetAsyncKeyState(button.0 as i32) } as u16 & 0x8000 == 0 {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let (Ok(pos), Ok(size)) = (win.outer_position(), win.outer_size()) else { return };
+    let (w, h) = (size.width as i32, size.height as i32);
+    let center = ((pos.x + w / 2) as f64, (pos.y + h / 2) as f64);
+    // Center off every monitor (dragged out of view): use the one it overlaps most, else the primary.
+    let Some(m) = [win.monitor_from_point(center.0, center.1), win.current_monitor(), win.primary_monitor()]
+        .into_iter()
+        .find_map(|m| m.ok().flatten())
+    else {
+        return;
+    };
+    let (x, y) = clamp_into((pos.x, pos.y), (w, h), area(&m));
+    if (x, y) != (pos.x, pos.y) {
+        let _ = win.set_position(PhysicalPosition::new(x, y));
+    }
+}
+
+/// Top-left that keeps a `size` box at `pos` fully inside `area`; top-left wins if it can't fit.
+fn clamp_into(pos: (i32, i32), size: (i32, i32), area: (i32, i32, i32, i32)) -> (i32, i32) {
+    let (ax, ay, aw, ah) = area;
+    let x = pos.0.min(ax + aw - size.0).max(ax);
+    let y = pos.1.min(ay + ah - size.1).max(ay);
+    (x, y)
 }
 
 /// Top-left for a `size` box `off` px below-right of `cursor`, flipped left/up if it would leave `mon`.
@@ -292,6 +334,16 @@ mod tests {
     #[test]
     fn hex_is_uppercase_rrggbb() {
         assert_eq!(hex(&[255, 8, 171]), "#FF08AB");
+    }
+
+    #[test]
+    fn clamp_keeps_box_inside_work_area() {
+        let area = (1920, 0, 2560, 1392); // second monitor, taskbar at the bottom
+        let size = (230, 390); // the card at 125%
+        assert_eq!(clamp_into((2000, 100), size, area), (2000, 100)); // already inside
+        assert_eq!(clamp_into((4400, 1300), size, area), (4250, 1002)); // off right and bottom
+        assert_eq!(clamp_into((1800, -50), size, area), (1920, 0)); // off left (other monitor) and top
+        assert_eq!(clamp_into((2000, 100), (3000, 2000), area), (1920, 0)); // too big: top-left wins
     }
 
     #[test]
