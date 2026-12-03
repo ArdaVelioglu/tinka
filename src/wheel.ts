@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { draggable } from "./drag";
 
 const C = 100; // center of the 200x200 viewBox
 const R = 96; // outer radius
@@ -59,6 +60,9 @@ wheel.innerHTML = `
   </svg>`;
 
 const hubText = wheel.querySelector<SVGTextElement>(".hub-text")!;
+
+// Drag the wheel by its hub; a press on the hub without moving does nothing.
+draggable(wheel.querySelector(".hub")!);
 const imageSeg = wheel.querySelector<SVGGElement>('.seg[data-id="image"]')!;
 
 /** Short message in the hub, wrapped to fit, e.g. "No image" when the clipboard holds none. */
