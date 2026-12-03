@@ -6,12 +6,12 @@ Tinka is a free, open-source (MIT) color palette tool for **Windows only**. No a
 - Product name **Tinka**. The repo, package and crate name is `tinka` (lib `tinka_lib`), and the app id is `dev.tinka.app`. The user renames the GitHub repo themself; never rename it from here. The local folder is still `palet`.
 - Colors: a neutral dark base with one accent. Every color is a CSS variable in `src/styles.css`: `--accent` #A9B8F5, `--accent-soft` rgba(169,184,245,0.28) for the hovered segment fill, and `--surface`, `--surface-raised`, `--text`, `--text-dim` plus a few border/contrast helpers.
 - The accent is used **only** for the hovered or active wheel segment (soft fill, icon and label), the center logo, the copied swatch's outline on the card, and focus rings. Everything else is gray.
-- Logo: a "small t" mark in `src/assets/tinka-logo.svg` (48×48 viewBox, stroke #A9B8F5), shown at 26 px in the wheel's hub. Hub messages ("No image", …) replace it while they show.
+- Logo: a "small t" mark in `src/assets/tinka-logo.svg` (48Ãƒâ€”48 viewBox, stroke #A9B8F5), shown at 26 px in the wheel's hub. Hub messages ("No image", Ã¢â‚¬Â¦) replace it while they show.
 - App icon: a dark rounded-square tile (#18181B) with the mark centered; the full set comes from `tauri icon` with a 1024 px PNG rendered from the SVG. Tray icon: the same mark, simplified, readable at 16/32 px.
 
 ## Step 7 sub-steps (one at a time, commit after each, then stop for the user's test)
-1. [ ] Rename, colors and logo in the wheel center
-2. [ ] App icon set
+1. [x] Rename, colors and logo in the wheel center
+2. [x] App icon set
 3. [ ] Tray icon with a menu: "Open wheel", "Quit". Closing the wheel must not quit the app.
 4. [ ] Remove leftover Tauri template files and text (welcome page, default icons, unused deps)
 5. [ ] LICENSE (MIT, copyright Arda Velioglu) and README (a one-line description, "color palette tool for Windows"; what it does; the Ctrl+Alt+C hotkey; the three modes; a SmartScreen note because the build is unsigned; build instructions)
@@ -59,7 +59,7 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 - [x] Result card draggable from anywhere (more than 4 px; a press without moving still copies), snapped back inside the work area on release.
 - [x] Wheel draggable by its center hub (more than 4 px; a press without moving does nothing), snapped back inside the work area on release. The hotkey still opens it at the cursor.
 - [ ] Batch mode (one card per image)
-- [x] Palette performance: downscale before clustering (long side about 400 px). Target under 1–2 s for a 24 MP image, with decoding off the UI thread. A 6000×4000 JPEG took about 7 s.
+- [x] Palette performance: downscale before clustering (long side about 400 px). Target under 1Ã¢â‚¬â€œ2 s for a 24 MP image, with decoding off the UI thread. A 6000Ãƒâ€”4000 JPEG took about 7 s.
 - [x] Palette quality:
   - merge perceptually close colors (delta E in Lab), so there are no near-duplicate swatches like #24C8DB and #24C7DB
   - each swatch is a real representative color of its cluster, not a mean of mixed hues

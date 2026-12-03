@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Tinka tray icon, for 16-32 px: dark tile so it reads on light and dark taskbars; the mark
+       is thicker (stroke 6) with a bigger dot than the app icon so it survives at 16 px. -->
+  <rect width="32" height="32" rx="7" fill="#18181B"/>
+  <svg x="5.6" y="3.5" width="20.8" height="25" viewBox="10 5 32 37">
+    <path d="M22 8v24a6 6 0 0 0 6 6h2M13 18h19" stroke="#A9B8F5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="38" cy="38" r="4" fill="#A9B8F5"/>
+  </svg>
+</svg>
