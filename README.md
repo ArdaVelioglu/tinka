@@ -15,6 +15,10 @@
 
 A small radial wheel opens at your cursor with three tools. Pick one, and it goes away when you are done.
 
+<p align="center">
+  <img src="docs/images/wheel.png" alt="The Tinka wheel" width="260">
+</p>
+
 ### Picker
 
 Click any pixel on your screen. A magnifier follows the cursor, and the HEX code is copied when you click.
@@ -47,10 +51,6 @@ Give Tinka an image and get a palette back. Any of these work:
 - Click a color to copy its HEX code.
 - Drag the card anywhere. It stays open while you switch windows, until you close it with <kbd>Esc</kbd> (while the card is focused), the X button, or the hotkey.
 - Colors are picked from real pixels, with near-duplicates merged and the dominant background placed last, so palettes look like the image and not like a muddy average.
-
-<p align="center">
-  <img src="docs/images/wheel.png" alt="The Tinka wheel" width="240">
-</p>
 
 ## Install
 
