@@ -3,10 +3,9 @@
 Free, open-source (MIT) color palette tool for **Windows only**. No accounts, no network access: everything runs locally.
 
 ## Next session
-1. Test the card drag and the wheel drag (Backlog), and tick them once confirmed.
-2. Decide the final project name. "palet" is a placeholder: it is used in package.json, Cargo.toml, tauri.conf.json (productName, identifier `dev.palet.app`), window titles, the hub label and the GitHub repo name.
-3. Step 7: app icon; tray icon with a Quit menu (today the app can only be stopped from the terminal); clean up template leftovers (macOS/mobile icons, README, `.vscode`); Windows installer (`npm run tauri build`, NSIS/MSI); README with screenshots and the hotkey; MIT LICENSE file; GitHub release.
-4. Backlog items still open (see below).
+1. Decide the final project name. "palet" is a placeholder: it is used in package.json, Cargo.toml, tauri.conf.json (productName, identifier `dev.palet.app`), window titles, the hub label and the GitHub repo name.
+2. Step 7: app icon; tray icon with a Quit menu (today the app can only be stopped from the terminal); clean up template leftovers (macOS/mobile icons, README, `.vscode`); Windows installer (`npm run tauri build`, NSIS/MSI); README with screenshots and the hotkey; MIT LICENSE file; GitHub release.
+3. Backlog items still open (see below).
 
 ## Stack
 - Tauri v2, with a Rust backend in `src-tauri/`
@@ -21,7 +20,7 @@ A global hotkey opens a small, frameless, transparent, always-on-top **radial wh
 
 The hotkey is **Ctrl+Alt+C**, which toggles the wheel; Esc also hides it. It is registered in `src-tauri/src/lib.rs`. The wheel is the `main` window, which starts hidden.
 
-Results appear as a small card with color swatches and hex codes. Clicking a swatch copies its hex. The card stays open when focus moves elsewhere, and you drag it by its title bar. It closes with Esc, its X button or the hotkey; while a card is open, the hotkey closes it instead of opening the wheel.
+Results appear as a small card with color swatches and hex codes. Clicking a swatch copies its hex. The card stays open when focus moves elsewhere, and you can drag it from anywhere on it (as you can the wheel, by its center hub); both snap back inside the screen on release. It closes with Esc, its X button or the hotkey; while a card is open, the hotkey closes it instead of opening the wheel.
 
 ## Screen reading (decided in step 4)
 - GDI `BitBlt` from the screen DC, using physical virtual-desktop coordinates. tao makes the process per-monitor-v2 DPI aware, so `GetCursorPos`, hook points and GDI reads all agree across scaling levels and monitors without conversion.
@@ -46,8 +45,8 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 - [x] Result card is draggable
 - [x] Multi-file drop on Image: use the first file that is an image (up to 32 are checked) and show "Using first image only"; "Not an image" if none is
 - [x] Image segment reads image files copied in File Explorer (a CF_HDROP file list, via `arboard`) when the clipboard holds no bitmap; first image only, otherwise "No image"
-- [ ] Result card draggable from anywhere (more than 4 px; a press without moving still copies), snapped back inside the work area on release. Awaiting the user's test.
-- [ ] Wheel draggable by its center hub (more than 4 px; a press without moving does nothing), snapped back inside the work area on release. The hotkey still opens it at the cursor. Awaiting the user's test.
+- [x] Result card draggable from anywhere (more than 4 px; a press without moving still copies), snapped back inside the work area on release.
+- [x] Wheel draggable by its center hub (more than 4 px; a press without moving does nothing), snapped back inside the work area on release. The hotkey still opens it at the cursor.
 - [ ] Batch mode (one card per image)
 - [x] Palette performance: downscale before clustering (long side about 400 px). Target under 1–2 s for a 24 MP image, with decoding off the UI thread. A 6000×4000 JPEG took about 7 s.
 - [x] Palette quality:
