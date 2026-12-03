@@ -66,6 +66,12 @@ pub fn palette(rgb: &[u8], k: usize) -> Vec<[u8; 3]> {
     out.into_iter().map(|(_, c)| c).collect()
 }
 
+/// `palette` for RGBA input. Mostly transparent pixels are skipped, so PNG backgrounds don't count.
+pub fn palette_rgba(rgba: &[u8], k: usize) -> Vec<[u8; 3]> {
+    let rgb: Vec<u8> = rgba.chunks_exact(4).filter(|p| p[3] >= 128).flat_map(|p| [p[0], p[1], p[2]]).collect();
+    palette(&rgb, k)
+}
+
 fn bin(p: &[u8]) -> usize {
     ((p[0] as usize >> 3) << 10) | ((p[1] as usize >> 3) << 5) | (p[2] as usize >> 3)
 }
@@ -111,6 +117,14 @@ mod tests {
         assert_eq!(palette(&rgb, 2).len(), 2);
         assert_eq!(palette(&rgb, 4).len(), 4);
         assert!(palette(&[], 6).is_empty());
+    }
+
+    #[test]
+    fn rgba_skips_transparent_pixels() {
+        let mut rgba = [[0u8, 0, 0, 0]; 900].concat(); // transparent background
+        rgba.extend([[255u8, 200, 0, 255]; 100].concat());
+        assert_eq!(palette_rgba(&rgba, 6), vec![[255, 200, 0]]);
+        assert!(palette_rgba(&[0, 0, 0, 0], 6).is_empty());
     }
 
     #[test]

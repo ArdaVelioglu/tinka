@@ -32,7 +32,7 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 3. [x] Wheel UI with 3 hoverable segments
 4. [x] Picker mode
 5. [x] Region mode + palette algorithm
-6. [ ] Image drop + clipboard
+6. [x] Image drop + clipboard
 7. [ ] Polish, icon, README, GitHub release
 
 ## Backlog

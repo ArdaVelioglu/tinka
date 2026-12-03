@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 const C = 100; // center of the 200x200 viewBox
@@ -58,16 +59,34 @@ wheel.innerHTML = `
   </svg>`;
 
 const hubText = wheel.querySelector<SVGTextElement>(".hub-text")!;
+const imageSeg = wheel.querySelector<SVGGElement>('.seg[data-id="image"]')!;
+
+/** Short message in the hub, e.g. "No image" when the clipboard holds none. */
+function say(msg: string) {
+  hubText.textContent = msg;
+  hubText.classList.add("msg");
+  hubText.style.fill = imageSeg.style.getPropertyValue("--accent");
+}
 
 function pick(seg: Element) {
   const id = seg.getAttribute("data-id");
   if (id === "picker") return invoke("start_picker");
   if (id === "region") return invoke("start_region");
-  const label = seg.getAttribute("aria-label")!;
-  console.log("picked", id);
-  hubText.textContent = label;
-  hubText.style.fill = (seg as SVGElement).style.getPropertyValue("--accent");
+  invoke("image_palette_clipboard").catch(say);
 }
+
+// Files dropped on the wheel: Tauri gives paths and the position in physical px.
+getCurrentWebview().onDragDropEvent(({ payload }) => {
+  const over =
+    payload.type !== "leave" &&
+    document
+      .elementFromPoint(payload.position.x / devicePixelRatio, payload.position.y / devicePixelRatio)
+      ?.closest(".seg") === imageSeg;
+  imageSeg.classList.toggle("drop", over && payload.type !== "drop");
+  if (payload.type === "drop" && over && payload.paths.length) {
+    invoke("image_palette_file", { path: payload.paths[0] }).catch(say);
+  }
+});
 
 for (const seg of wheel.querySelectorAll(".seg")) {
   seg.addEventListener("click", () => pick(seg));
@@ -80,6 +99,7 @@ for (const seg of wheel.querySelectorAll(".seg")) {
 // Reset the hub each time the wheel is reopened.
 window.addEventListener("focus", () => {
   hubText.textContent = "palet";
+  hubText.classList.remove("msg");
   hubText.style.fill = "";
 });
 

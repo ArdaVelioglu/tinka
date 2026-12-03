@@ -72,6 +72,22 @@ body {
   fill: #fff;
 }
 
+.seg.drop .bg {
+  fill: color-mix(in srgb, var(--accent) 22%, #1e1e23);
+}
+
+.seg.drop .icon {
+  stroke: var(--accent);
+}
+
+.seg.drop text {
+  fill: #fff;
+}
+
+.hub-text.msg {
+  font-size: 9.5px;
+}
+
 .seg:active .bg {
   fill: color-mix(in srgb, var(--accent) 38%, #1e1e23);
 }
