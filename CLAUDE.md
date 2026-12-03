@@ -41,8 +41,8 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 - [x] Multi-file drop on Image: use the first file that is an image (up to 32 are checked) and show "Using first image only"; "Not an image" if none is
 - [x] Image segment reads image files copied in File Explorer (a CF_HDROP file list, via `arboard`) when the clipboard holds no bitmap; first image only, otherwise "No image"
 - [ ] Batch mode (one card per image)
-- [ ] Palette performance: downscale before clustering (long side about 400 px). Target under 1–2 s for a 24 MP image, with decoding off the UI thread. A 6000×4000 JPEG took about 7 s.
-- [ ] Palette quality:
+- [x] Palette performance: downscale before clustering (long side about 400 px). Target under 1–2 s for a 24 MP image, with decoding off the UI thread. A 6000×4000 JPEG took about 7 s.
+- [x] Palette quality:
   - merge perceptually close colors (delta E in Lab), so there are no near-duplicate swatches like #24C8DB and #24C7DB
   - each swatch is a real representative color of its cluster, not a mean of mixed hues
   - extra weight for saturated, distinct colors, so small but important colors survive
