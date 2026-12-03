@@ -62,6 +62,7 @@ const hubText = wheel.querySelector<SVGTextElement>(".hub-text")!;
 function pick(seg: Element) {
   const id = seg.getAttribute("data-id");
   if (id === "picker") return invoke("start_picker");
+  if (id === "region") return invoke("start_region");
   const label = seg.getAttribute("aria-label")!;
   console.log("picked", id);
   hubText.textContent = label;

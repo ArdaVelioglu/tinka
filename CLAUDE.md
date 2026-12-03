@@ -31,6 +31,6 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 2. [x] Hotkey opens a transparent wheel window at the cursor
 3. [x] Wheel UI with 3 hoverable segments
 4. [x] Picker mode
-5. [ ] Region mode + palette algorithm
+5. [x] Region mode + palette algorithm
 6. [ ] Image drop + clipboard
 7. [ ] Polish, icon, README, GitHub release

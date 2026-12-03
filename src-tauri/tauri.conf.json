@@ -26,6 +26,33 @@
         "resizable": false
       },
       {
+        "label": "selection",
+        "title": "palet region",
+        "width": 100,
+        "height": 100,
+        "visible": false,
+        "focus": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false
+      },
+      {
+        "label": "card",
+        "title": "palet palette",
+        "width": 184,
+        "height": 248,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false
+      },
+      {
         "label": "magnifier",
         "title": "palet picker",
         "width": 136,

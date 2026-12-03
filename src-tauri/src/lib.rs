@@ -1,11 +1,14 @@
-mod picker;
+mod palette;
+mod screen;
 
+use screen::Mode;
 use tauri::{AppHandle, Manager, PhysicalPosition};
+use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 /// Show the wheel centered on the cursor, or hide it if it is already showing.
 fn toggle_wheel(app: &AppHandle) {
-    if picker::is_picking() {
+    if screen::is_active() {
         return;
     }
     let Some(w) = app.get_webview_window("main") else { return };
@@ -22,18 +25,32 @@ fn toggle_wheel(app: &AppHandle) {
     let _ = w.set_focus();
 }
 
-#[tauri::command]
-fn start_picker(app: AppHandle) {
+fn start(app: AppHandle, mode: Mode) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.hide();
     }
-    picker::start(app);
+    screen::start(app, mode);
+}
+
+#[tauri::command]
+fn start_picker(app: AppHandle) {
+    start(app, Mode::Pick);
+}
+
+#[tauri::command]
+fn start_region(app: AppHandle) {
+    start(app, Mode::Region);
+}
+
+#[tauri::command]
+fn copy(app: AppHandle, text: String) {
+    let _ = app.clipboard().write_text(text);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let hotkey = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyC);
-    let esc = picker::esc();
+    let esc = screen::esc();
     tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(
@@ -45,16 +62,22 @@ pub fn run() {
                     if shortcut == &hotkey {
                         toggle_wheel(app);
                     } else if shortcut == &esc {
-                        picker::cancel();
+                        screen::cancel();
                     }
                 })
                 .build(),
         )
         .setup(move |app| {
             app.global_shortcut().register(hotkey)?;
+            for label in ["magnifier", "selection"] {
+                if let Some(w) = app.get_webview_window(label) {
+                    screen::exclude_from_capture(&w);
+                    let _ = w.set_ignore_cursor_events(true);
+                }
+            }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![start_picker])
+        .invoke_handler(tauri::generate_handler![start_picker, start_region, copy])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
