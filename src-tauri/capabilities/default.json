@@ -5,6 +5,7 @@
   "windows": ["main", "magnifier", "selection", "card"],
   "permissions": [
     "core:default",
-    "core:window:allow-hide"
+    "core:window:allow-hide",
+    "core:window:allow-start-dragging"
   ]
 }

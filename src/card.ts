@@ -5,7 +5,12 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 document.body.className = "card";
 document.body.innerHTML = `
   <div class="card-box">
-    <div class="card-title">Palette <span>click to copy</span></div>
+    <div class="card-title" data-tauri-drag-region>
+      Palette <span>click to copy</span>
+      <button class="close" aria-label="Close">
+        <svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+      </button>
+    </div>
     <ul class="rows"></ul>
   </div>`;
 
@@ -34,7 +39,9 @@ rows.addEventListener("click", async (e) => {
   setTimeout(() => (code.textContent = hex), 900);
 });
 
+document.querySelector(".close")!.addEventListener("click", hide);
+
+// The card stays open when focus moves elsewhere; Esc, the X button or the hotkey close it.
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") hide();
 });
-window.addEventListener("blur", hide);

@@ -186,10 +186,48 @@ body.card {
   font-weight: 600;
 }
 
+.card-title {
+  align-items: center;
+  cursor: grab;
+}
+
 .card-title span {
+  flex: 1;
+  padding-left: 6px;
   color: #6c6c78;
   font-size: 10px;
   font-weight: 500;
+  pointer-events: none; /* let the drag region underneath get the press */
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: -2px -4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.close svg {
+  stroke: #a9a9b6;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.close:hover,
+.close:focus-visible {
+  background: #2a2a31;
+  outline: none;
+}
+
+.close:hover svg,
+.close:focus-visible svg {
+  stroke: #fff;
 }
 
 .rows {

@@ -6,10 +6,16 @@ use tauri::{AppHandle, Manager, PhysicalPosition};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
-/// Show the wheel centered on the cursor, or hide it if it is already showing.
+/// Hotkey: close an open result card; otherwise show the wheel at the cursor, or hide it.
 fn toggle_wheel(app: &AppHandle) {
     if screen::is_active() {
         return;
+    }
+    if let Some(card) = app.get_webview_window("card") {
+        if card.is_visible().unwrap_or(false) {
+            let _ = card.hide();
+            return;
+        }
     }
     let Some(w) = app.get_webview_window("main") else { return };
     if w.is_visible().unwrap_or(false) {

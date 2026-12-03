@@ -15,7 +15,7 @@ A global hotkey opens a small, frameless, transparent, always-on-top **radial wh
 
 The hotkey is **Ctrl+Alt+C**, which toggles the wheel; Esc also hides it. It is registered in `src-tauri/src/lib.rs`. The wheel is the `main` window, which starts hidden.
 
-Results appear as a small card with color swatches and hex codes. Clicking a swatch copies its hex.
+Results appear as a small card with color swatches and hex codes. Clicking a swatch copies its hex. The card stays open when focus moves elsewhere, and you drag it by its title bar. It closes with Esc, its X button or the hotkey; while a card is open, the hotkey closes it instead of opening the wheel.
 
 ## Screen reading (decided in step 4)
 - GDI `BitBlt` from the screen DC, using physical virtual-desktop coordinates. tao makes the process per-monitor-v2 DPI aware, so `GetCursorPos`, hook points and GDI reads all agree across scaling levels and monitors without conversion.
@@ -34,3 +34,8 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 5. [x] Region mode + palette algorithm
 6. [ ] Image drop + clipboard
 7. [ ] Polish, icon, README, GitHub release
+
+## Backlog
+- [x] Result card stays open on focus loss (closes with Esc, X or the hotkey)
+- [x] Result card is draggable
+- [ ] Palette quality: TODO, the user will add the details
