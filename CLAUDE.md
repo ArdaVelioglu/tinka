@@ -29,7 +29,7 @@ A global hotkey opens a small, frameless, transparent, always-on-top **radial wh
 2. **Region**: drag a rectangle on screen to see that area's dominant-color palette.
 3. **Image**: drop an image file onto the segment (or use an image from the clipboard) to see its palette.
 
-The hotkey is **Ctrl+Alt+C**, which toggles the wheel; Esc also hides it. It is registered in `src-tauri/src/lib.rs`. The wheel is the `main` window, which starts hidden.
+The hotkey defaults to **Ctrl+Alt+C** and toggles the wheel; Esc also hides it. It can be changed in Settings (tray menu) and is saved as `{"hotkey": "Ctrl+Alt+KeyC"}` in `config.json` in the app config dir (%APPDATA%\dev.tinka.app). Validation, saving and live re-registration live in `src-tauri/src/hotkey.rs`; a missing or invalid file means the default. The wheel is the `main` window, which starts hidden.
 
 Results appear as a small card with color swatches and hex codes. Clicking a swatch copies its hex. The card stays open when focus moves elsewhere, and you can drag it from anywhere on it (as you can the wheel, by its center hub); both snap back inside the screen on release. It closes with Esc, its X button or the hotkey; while a card is open, the hotkey closes it instead of opening the wheel.
 

@@ -1,3 +1,4 @@
+mod hotkey;
 mod palette;
 mod screen;
 
@@ -6,7 +7,7 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, PhysicalPosition, WindowEvent};
 use tauri_plugin_clipboard_manager::ClipboardExt;
-use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+use tauri_plugin_global_shortcut::ShortcutState;
 
 /// Hotkey: close an open result card; otherwise show the wheel at the cursor, or hide it.
 fn toggle_wheel(app: &AppHandle) {
@@ -47,19 +48,30 @@ fn show_wheel(app: &AppHandle, clamp: bool) {
     let _ = w.set_focus();
 }
 
+fn show_settings(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("settings") {
+        let _ = w.center();
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+}
+
 /// Tray icon: left click or "Open wheel" shows the wheel; "Quit" is the only way to exit.
 fn tray(app: &tauri::App) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", "Open wheel", true, None::<&str>)?;
+    let settings = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
     // shortcut: one 32 px image that Windows scales to the tray size; ship an ICO with 16/20/24 if it blurs.
     let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray/32x32.png"))?;
     TrayIconBuilder::with_id("tinka")
         .icon(icon)
-        .tooltip("Tinka (Ctrl+Alt+C)")
-        .menu(&Menu::with_items(app, &[&open, &quit])?)
+        .tooltip(hotkey::tooltip())
+        .menu(&Menu::with_items(app, &[&open, &settings, &quit])?)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id.as_ref() {
             "open" => show_wheel(app, true),
+            "settings" => show_settings(app),
             "quit" => app.exit(0),
             _ => {}
         })
@@ -150,7 +162,6 @@ mod tests {
 }
 
 pub fn run() {
-    let hotkey = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyC);
     let esc = screen::esc();
     tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -160,7 +171,7 @@ pub fn run() {
                     if event.state() != ShortcutState::Pressed {
                         return;
                     }
-                    if shortcut == &hotkey {
+                    if hotkey::is_current(shortcut) {
                         toggle_wheel(app);
                     } else if shortcut == &esc {
                         screen::cancel();
@@ -169,7 +180,7 @@ pub fn run() {
                 .build(),
         )
         .setup(move |app| {
-            app.global_shortcut().register(hotkey)?;
+            hotkey::init(app.handle());
             tray(app)?;
             for label in ["magnifier", "selection"] {
                 if let Some(w) = app.get_webview_window(label) {
@@ -186,7 +197,7 @@ pub fn run() {
                 let _ = w.hide();
             }
         })
-        .invoke_handler(tauri::generate_handler![start_picker, start_region, image_palette_files, image_palette_clipboard, keep_on_screen, copy])
+        .invoke_handler(tauri::generate_handler![start_picker, start_region, image_palette_files, image_palette_clipboard, keep_on_screen, copy, hotkey::get_hotkey, hotkey::set_hotkey, hotkey::reset_hotkey])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
