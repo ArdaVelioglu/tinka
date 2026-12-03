@@ -58,7 +58,7 @@ Give Tinka an image and get a palette back. Any of these work:
 
 1. Download the latest installer from [Releases](https://github.com/ArdaVelioglu/tinka/releases).
 2. Run it. Tinka installs for your user and does not need administrator rights.
-3. Tinka starts in the system tray. Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd> to open the wheel. Right-click the tray icon for **Open wheel** and **Quit**.
+3. Tinka starts in the system tray. Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd> (default, can be changed in Settings from the tray menu) to open the wheel. Right-click the tray icon for **Open wheel**, **Settings** and **Quit**.
 
 > **Windows SmartScreen:** Tinka is a new, unsigned app, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. The full source is in this repository if you want to check it first.
 
