@@ -11,7 +11,7 @@
   <img src="docs/images/hero.gif" alt="Tinka opening, selecting Region, and showing a palette card" width="860">
 </p>
 
-<p align="center"><a href="https://github.com/ArdaVelioglu/tinka/releases/tag/v0.1.0"><b>Download for Windows</b></a> · <a href="#install">Install notes</a></p>
+<p align="center"><a href="https://github.com/ArdaVelioglu/tinka/releases/latest"><b>Download for Windows</b></a> · <a href="#install">Install notes</a></p>
 
 ## What it does
 

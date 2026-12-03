@@ -69,6 +69,6 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 
 ## Next session
 - The repo is public: https://github.com/ArdaVelioglu/tinka
-- v0.1.0 is published as a pre-release with the installer (tag `v0.1.0` on 251329c): https://github.com/ArdaVelioglu/tinka/releases/tag/v0.1.0
-- The README download link (under the hero GIF) points to the v0.1.0 tag because `/releases/latest` skips pre-releases. Switch it to https://github.com/ArdaVelioglu/tinka/releases/latest once v1.0 ships as a normal release.
+- v0.1.0 is a pre-release (tag on 251329c). v0.2.0 (configurable shortcut) is the first normal release and marked Latest (tag on 7e40e1f): https://github.com/ArdaVelioglu/tinka/releases/tag/v0.2.0
+- The README "Download for Windows" link under the hero points to https://github.com/ArdaVelioglu/tinka/releases/latest. Keep future releases normal (not pre-release) so that link keeps working.
 - Optional, later: batch mode (one card per image); code signing via SignPath.
