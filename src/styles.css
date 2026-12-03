@@ -5,6 +5,7 @@ body {
   background: transparent;
   overflow: hidden;
   user-select: none;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
 
 body {
@@ -12,11 +13,78 @@ body {
   place-items: center;
 }
 
-/* Placeholder for the radial wheel (step 3). */
-.wheel {
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  background: rgba(30, 30, 30, 0.85);
-  border: 2px solid rgba(255, 255, 255, 0.6);
+.wheel svg {
+  display: block;
+  overflow: visible;
+}
+
+.base {
+  fill: #121215;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1;
+}
+
+.seg {
+  cursor: pointer;
+  outline: none;
+}
+
+.seg .bg {
+  fill: #1e1e23;
+  transition: fill 120ms ease;
+}
+
+.seg .icon {
+  fill: none;
+  stroke: #a9a9b6;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 120ms ease;
+}
+
+.seg text {
+  fill: #a9a9b6;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+  transition: fill 120ms ease;
+}
+
+.seg .icon,
+.seg text {
+  pointer-events: none;
+}
+
+.seg:hover .bg,
+.seg:focus-visible .bg {
+  fill: color-mix(in srgb, var(--accent) 22%, #1e1e23);
+}
+
+.seg:hover .icon,
+.seg:focus-visible .icon {
+  stroke: var(--accent);
+}
+
+.seg:hover text,
+.seg:focus-visible text {
+  fill: #fff;
+}
+
+.seg:active .bg {
+  fill: color-mix(in srgb, var(--accent) 38%, #1e1e23);
+}
+
+.hub {
+  fill: #121215;
+  stroke: rgba(255, 255, 255, 0.06);
+}
+
+.hub-text {
+  fill: #6c6c78;
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
 }

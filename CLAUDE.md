@@ -24,7 +24,7 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 ## Steps
 1. [x] Scaffold + runs
 2. [x] Hotkey opens a transparent wheel window at the cursor
-3. [ ] Wheel UI with 3 hoverable segments
+3. [x] Wheel UI with 3 hoverable segments
 4. [ ] Picker mode
 5. [ ] Region mode + palette algorithm
 6. [ ] Image drop + clipboard

@@ -1,5 +1,84 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
+const C = 100; // center of the 200x200 viewBox
+const R = 96; // outer radius
+const r = 38; // inner radius (hole)
+const PAD = 1.5; // degrees of gap on each side of a segment
+
+const segments = [
+  {
+    id: "picker",
+    label: "Picker",
+    accent: "#ff7a6b",
+    icon: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+  },
+  {
+    id: "region",
+    label: "Region",
+    accent: "#5fb4ff",
+    icon: '<rect x="3" y="5" width="18" height="14" rx="1.5" stroke-dasharray="3 2.5"/>',
+  },
+  {
+    id: "image",
+    label: "Image",
+    accent: "#6fdc8c",
+    icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/>',
+  },
+];
+
+const pt = (rad: number, deg: number) => {
+  const a = (deg * Math.PI) / 180;
+  return [C + rad * Math.cos(a), C + rad * Math.sin(a)];
+};
+const xy = (rad: number, deg: number) => pt(rad, deg).map((n) => n.toFixed(2)).join(" ");
+
+// Ring slice from angle a0 to a1 (degrees, clockwise, 0 = right). Spans < 180°, so large-arc is 0.
+const sector = (a0: number, a1: number) =>
+  `M${xy(R, a0)}A${R} ${R} 0 0 1 ${xy(R, a1)}L${xy(r, a1)}A${r} ${r} 0 0 0 ${xy(r, a0)}Z`;
+
+const parts = segments.map((s, i) => {
+  const mid = -90 + i * 120; // Picker at top, then clockwise
+  const [ix, iy] = pt((R + r) / 2, mid);
+  return `
+    <g class="seg" role="button" tabindex="0" aria-label="${s.label}" data-id="${s.id}" style="--accent:${s.accent}">
+      <path class="bg" d="${sector(mid - 60 + PAD, mid + 60 - PAD)}"/>
+      <svg class="icon" x="${ix - 11}" y="${iy - 18}" width="22" height="22" viewBox="0 0 24 24">${s.icon}</svg>
+      <text x="${ix}" y="${iy + 16}">${s.label}</text>
+    </g>`;
+});
+
+const wheel = document.querySelector<HTMLDivElement>(".wheel")!;
+wheel.innerHTML = `
+  <svg viewBox="0 0 200 200" width="200" height="200">
+    <circle class="base" cx="${C}" cy="${C}" r="${R}"/>
+    ${parts.join("")}
+    <circle class="hub" cx="${C}" cy="${C}" r="${r - 5}"/>
+    <text class="hub-text" x="${C}" y="${C + 4}">palet</text>
+  </svg>`;
+
+const hubText = wheel.querySelector<SVGTextElement>(".hub-text")!;
+
+function pick(seg: Element) {
+  const label = seg.getAttribute("aria-label")!;
+  console.log("picked", seg.getAttribute("data-id"));
+  hubText.textContent = label;
+  hubText.style.fill = (seg as SVGElement).style.getPropertyValue("--accent");
+}
+
+for (const seg of wheel.querySelectorAll(".seg")) {
+  seg.addEventListener("click", () => pick(seg));
+  seg.addEventListener("keydown", (e) => {
+    const k = (e as KeyboardEvent).key;
+    if (k === "Enter" || k === " ") pick(seg);
+  });
+}
+
+// Reset the hub each time the wheel is reopened.
+window.addEventListener("focus", () => {
+  hubText.textContent = "palet";
+  hubText.style.fill = "";
+});
+
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") getCurrentWindow().hide();
 });
