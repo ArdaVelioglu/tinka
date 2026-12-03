@@ -1,3 +1,23 @@
+/* Tinka palette: neutral dark grays, one accent. The accent is only for the hovered/active
+   segment, its icon and label, the center logo, a copied swatch's outline and focus rings. */
+:root {
+  --accent: #a9b8f5;
+  --accent-soft: rgba(169, 184, 245, 0.28);
+  --surface: #121215;
+  --surface-raised: #1e1e23;
+  --surface-hover: #2a2a31;
+  --text: #f1f1f4;
+  --text-dim: #a9a9b6;
+  --text-faint: #6c6c78;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-faint: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.35);
+  /* Marks drawn over arbitrary screen content need full contrast. */
+  --contrast-light: #fff;
+  --contrast-dark: #000;
+  --selection-fill: rgba(255, 255, 255, 0.06);
+}
+
 html,
 body {
   margin: 0;
@@ -19,8 +39,8 @@ body {
 }
 
 .base {
-  fill: #121215;
-  stroke: rgba(255, 255, 255, 0.08);
+  fill: var(--surface);
+  stroke: var(--border-faint);
   stroke-width: 1;
 }
 
@@ -30,13 +50,13 @@ body {
 }
 
 .seg .bg {
-  fill: #1e1e23;
+  fill: var(--surface-raised);
   transition: fill 120ms ease;
 }
 
 .seg .icon {
   fill: none;
-  stroke: #a9a9b6;
+  stroke: var(--text-dim);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -44,7 +64,7 @@ body {
 }
 
 .seg text {
-  fill: #a9a9b6;
+  fill: var(--text-dim);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -57,45 +77,48 @@ body {
   pointer-events: none;
 }
 
+/* Hovered, focused, pressed, or a file being dragged over it. */
 .seg:hover .bg,
-.seg:focus-visible .bg {
-  fill: color-mix(in srgb, var(--accent) 22%, #1e1e23);
+.seg:focus-visible .bg,
+.seg:active .bg,
+.seg.drop .bg {
+  fill: var(--accent-soft);
 }
 
 .seg:hover .icon,
-.seg:focus-visible .icon {
-  stroke: var(--accent);
-}
-
-.seg:hover text,
-.seg:focus-visible text {
-  fill: #fff;
-}
-
-.seg.drop .bg {
-  fill: color-mix(in srgb, var(--accent) 22%, #1e1e23);
-}
-
+.seg:focus-visible .icon,
 .seg.drop .icon {
   stroke: var(--accent);
 }
 
+.seg:hover text,
+.seg:focus-visible text,
 .seg.drop text {
-  fill: #fff;
+  fill: var(--accent);
 }
 
-.hub-text.msg {
-  font-size: 9.5px;
-}
-
-.seg:active .bg {
-  fill: color-mix(in srgb, var(--accent) 38%, #1e1e23);
+/* Keyboard focus ring. */
+.seg:focus-visible .bg {
+  stroke: var(--accent);
+  stroke-width: 1.5;
 }
 
 .hub {
   cursor: grab;
-  fill: #121215;
-  stroke: rgba(255, 255, 255, 0.06);
+  fill: var(--surface);
+  stroke: var(--border-faint);
+}
+
+.hub-logo,
+.hub-text {
+  pointer-events: none;
+}
+
+.hub-text {
+  fill: var(--text-dim);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-anchor: middle;
 }
 
 /* Picker magnifier window (136x168) */
@@ -115,9 +138,9 @@ body.magnifier {
   height: 121px;
   border-radius: 50%;
   overflow: hidden;
-  border: 3px solid #121215;
-  outline: 1px solid rgba(255, 255, 255, 0.35);
-  background: #121215;
+  border: 3px solid var(--surface);
+  outline: 1px solid var(--border-strong);
+  background: var(--surface);
 }
 
 .lens canvas {
@@ -134,8 +157,8 @@ body.magnifier {
   width: 11px;
   height: 11px;
   box-sizing: border-box;
-  border: 1.5px solid #fff;
-  box-shadow: 0 0 0 1px #000;
+  border: 1.5px solid var(--contrast-light);
+  box-shadow: 0 0 0 1px var(--contrast-dark);
 }
 
 .pill {
@@ -144,9 +167,9 @@ body.magnifier {
   gap: 6px;
   padding: 3px 9px 3px 4px;
   border-radius: 999px;
-  background: #121215;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f1f1f4;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -157,7 +180,7 @@ body.magnifier {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--border-strong);
 }
 
 /* After a pick the lens hides and the pill becomes the "Copied" toast, near where the lens was. */
@@ -173,13 +196,13 @@ body.magnifier.toast {
 body.selection {
   display: block;
   box-sizing: border-box;
-  border: 2px solid #fff;
-  outline: 1px solid rgba(0, 0, 0, 0.7);
+  border: 2px solid var(--contrast-light);
+  outline: 1px solid var(--contrast-dark);
   outline-offset: -3px;
-  background: rgba(95, 180, 255, 0.08);
+  background: var(--selection-fill);
 }
 
-/* Result card (184x248) */
+/* Result card (184x312) */
 body.card {
   display: block;
   padding: 4px;
@@ -187,17 +210,17 @@ body.card {
 }
 
 .card-box {
-  background: #121215;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 8px;
-  color: #f1f1f4;
+  color: var(--text);
 }
 
 .card-title {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   padding: 0 4px 6px;
   font-size: 12px;
   font-weight: 600;
@@ -208,14 +231,10 @@ body.card {
   cursor: grab;
 }
 
-.card-title {
-  align-items: center;
-}
-
 .card-title span {
   flex: 1;
   padding-left: 6px;
-  color: #6c6c78;
+  color: var(--text-faint);
   font-size: 10px;
   font-weight: 500;
 }
@@ -234,20 +253,24 @@ body.card {
 }
 
 .close svg {
-  stroke: #a9a9b6;
+  stroke: var(--text-dim);
   stroke-width: 1.6;
   stroke-linecap: round;
 }
 
 .close:hover,
 .close:focus-visible {
-  background: #2a2a31;
+  background: var(--surface-hover);
   outline: none;
+}
+
+.close:focus-visible {
+  box-shadow: 0 0 0 1.5px var(--accent);
 }
 
 .close:hover svg,
 .close:focus-visible svg {
-  stroke: #fff;
+  stroke: var(--text);
 }
 
 .rows {
@@ -278,26 +301,24 @@ body.card {
 
 .row:hover,
 .row:focus-visible {
-  background: #1e1e23;
+  background: var(--surface-raised);
   outline: none;
 }
 
 .row:focus-visible {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
 .chip {
   width: 36px;
   height: 22px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--border);
   flex: none;
 }
 
-.hub-text {
-  fill: #6c6c78;
-  font-size: 11px;
-  font-weight: 600;
-  text-anchor: middle;
-  pointer-events: none;
+/* The swatch just copied. */
+.row.copied .chip {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

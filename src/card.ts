@@ -41,7 +41,11 @@ rows.addEventListener("click", async (e) => {
   await invoke("copy", { text: hex });
   const code = row.querySelector(".code")!;
   code.textContent = "Copied";
-  setTimeout(() => (code.textContent = hex), 900);
+  row.classList.add("copied");
+  setTimeout(() => {
+    code.textContent = hex;
+    row.classList.remove("copied");
+  }, 900);
 });
 
 document.querySelector(".close")!.addEventListener("click", hide);

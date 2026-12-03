@@ -1,11 +1,22 @@
-# palet
+# Tinka
 
-Free, open-source (MIT) color palette tool for **Windows only**. No accounts, no network access: everything runs locally.
+Tinka is a free, open-source (MIT) color palette tool for **Windows only**. No accounts, no network access: everything runs locally.
 
-## Next session
-1. Decide the final project name. "palet" is a placeholder: it is used in package.json, Cargo.toml, tauri.conf.json (productName, identifier `dev.palet.app`), window titles, the hub label and the GitHub repo name.
-2. Step 7: app icon; tray icon with a Quit menu (today the app can only be stopped from the terminal); clean up template leftovers (macOS/mobile icons, README, `.vscode`); Windows installer (`npm run tauri build`, NSIS/MSI); README with screenshots and the hotkey; MIT LICENSE file; GitHub release.
-3. Backlog items still open (see below).
+## Name and brand (final)
+- Product name **Tinka**. The repo, package and crate name is `tinka` (lib `tinka_lib`), and the app id is `dev.tinka.app`. The user renames the GitHub repo themself; never rename it from here. The local folder is still `palet`.
+- Colors: a neutral dark base with one accent. Every color is a CSS variable in `src/styles.css`: `--accent` #A9B8F5, `--accent-soft` rgba(169,184,245,0.28) for the hovered segment fill, and `--surface`, `--surface-raised`, `--text`, `--text-dim` plus a few border/contrast helpers.
+- The accent is used **only** for the hovered or active wheel segment (soft fill, icon and label), the center logo, the copied swatch's outline on the card, and focus rings. Everything else is gray.
+- Logo: a "small t" mark in `src/assets/tinka-logo.svg` (48×48 viewBox, stroke #A9B8F5), shown at 26 px in the wheel's hub. Hub messages ("No image", …) replace it while they show.
+- App icon: a dark rounded-square tile (#18181B) with the mark centered; the full set comes from `tauri icon` with a 1024 px PNG rendered from the SVG. Tray icon: the same mark, simplified, readable at 16/32 px.
+
+## Step 7 sub-steps (one at a time, commit after each, then stop for the user's test)
+1. [ ] Rename, colors and logo in the wheel center
+2. [ ] App icon set
+3. [ ] Tray icon with a menu: "Open wheel", "Quit". Closing the wheel must not quit the app.
+4. [ ] Remove leftover Tauri template files and text (welcome page, default icons, unused deps)
+5. [ ] LICENSE (MIT, copyright Arda Velioglu) and README (a one-line description, "color palette tool for Windows"; what it does; the Ctrl+Alt+C hotkey; the three modes; a SmartScreen note because the build is unsigned; build instructions)
+6. [ ] Windows installer via `tauri build` (NSIS or MSI); report the output path and size
+7. [ ] GitHub release notes draft. Do not push tags or make the repo public.
 
 ## Stack
 - Tauri v2, with a Rust backend in `src-tauri/`
@@ -38,7 +49,7 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 4. [x] Picker mode
 5. [x] Region mode + palette algorithm
 6. [x] Image drop + clipboard
-7. [ ] Polish, icon, README, GitHub release
+7. [ ] Polish, icon, README, GitHub release (see "Step 7 sub-steps")
 
 ## Backlog
 - [x] Result card stays open on focus loss (closes with Esc, X or the hotkey)

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "palet",
+  "productName": "Tinka",
   "version": "0.1.0",
-  "identifier": "dev.palet.app",
+  "identifier": "dev.tinka.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "palet",
+        "title": "Tinka",
         "width": 200,
         "height": 200,
         "visible": false,
@@ -27,7 +27,7 @@
       },
       {
         "label": "selection",
-        "title": "palet region",
+        "title": "Tinka region",
         "width": 100,
         "height": 100,
         "visible": false,
@@ -41,7 +41,7 @@
       },
       {
         "label": "card",
-        "title": "palet palette",
+        "title": "Tinka palette",
         "width": 184,
         "height": 312,
         "visible": false,
@@ -54,7 +54,7 @@
       },
       {
         "label": "magnifier",
-        "title": "palet picker",
+        "title": "Tinka picker",
         "width": 136,
         "height": 168,
         "visible": false,

@@ -355,7 +355,7 @@ mod tests {
 
     #[test]
     fn first_image_skips_folders_and_non_images() {
-        let dir = std::env::temp_dir().join(format!("palet-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tinka-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let txt = dir.join("a.txt");
         let empty = dir.join("b.png"); // zero bytes, image extension
@@ -370,11 +370,11 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    /// Real files, timed. Run: `$env:PALET_IMAGES="a.jpg;b.png"; cargo test --release real_images -- --ignored --nocapture`
+    /// Real files, timed. Run: `$env:TINKA_IMAGES="a.jpg;b.png"; cargo test --release real_images -- --ignored --nocapture`
     #[test]
     #[ignore]
     fn real_images() {
-        let paths = std::env::var("PALET_IMAGES").expect("set PALET_IMAGES to ;-separated image paths");
+        let paths = std::env::var("TINKA_IMAGES").expect("set TINKA_IMAGES to ;-separated image paths");
         for path in paths.split(';') {
             let t = std::time::Instant::now();
             let out = match from_file(path) {

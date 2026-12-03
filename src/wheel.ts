@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import logoUrl from "./assets/tinka-logo.svg";
 import { draggable } from "./drag";
 
 const C = 100; // center of the 200x200 viewBox
@@ -12,19 +13,16 @@ const segments = [
   {
     id: "picker",
     label: "Picker",
-    accent: "#ff7a6b",
     icon: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   },
   {
     id: "region",
     label: "Region",
-    accent: "#5fb4ff",
     icon: '<rect x="3" y="5" width="18" height="14" rx="1.5" stroke-dasharray="3 2.5"/>',
   },
   {
     id: "image",
     label: "Image",
-    accent: "#6fdc8c",
     icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/>',
   },
 ];
@@ -43,7 +41,7 @@ const parts = segments.map((s, i) => {
   const mid = -90 + i * 120; // Picker at top, then clockwise
   const [ix, iy] = pt((R + r) / 2, mid);
   return `
-    <g class="seg" role="button" tabindex="0" aria-label="${s.label}" data-id="${s.id}" style="--accent:${s.accent}">
+    <g class="seg" role="button" tabindex="0" aria-label="${s.label}" data-id="${s.id}">
       <path class="bg" d="${sector(mid - 60 + PAD, mid + 60 - PAD)}"/>
       <svg class="icon" x="${ix - 11}" y="${iy - 18}" width="22" height="22" viewBox="0 0 24 24">${s.icon}</svg>
       <text x="${ix}" y="${iy + 16}">${s.label}</text>
@@ -56,10 +54,12 @@ wheel.innerHTML = `
     <circle class="base" cx="${C}" cy="${C}" r="${R}"/>
     ${parts.join("")}
     <circle class="hub" cx="${C}" cy="${C}" r="${r - 5}"/>
-    <text class="hub-text" x="${C}" y="${C + 4}">palet</text>
+    <image class="hub-logo" href="${logoUrl}" x="${C - 13}" y="${C - 13}" width="26" height="26"/>
+    <text class="hub-text" x="${C}" y="${C + 3}"></text>
   </svg>`;
 
 const hubText = wheel.querySelector<SVGTextElement>(".hub-text")!;
+const logo = wheel.querySelector<SVGImageElement>(".hub-logo")!;
 
 // Drag the wheel by its hub; a press on the hub without moving does nothing.
 draggable(wheel.querySelector(".hub")!);
@@ -82,8 +82,7 @@ function say(msg: unknown) {
       return t;
     }),
   );
-  hubText.classList.add("msg");
-  hubText.style.fill = imageSeg.style.getPropertyValue("--accent");
+  logo.style.display = "none"; // the message takes the logo's place
 }
 
 /** After a card is shown: hide the wheel, first letting a note like "Using first image only" be read. */
@@ -123,9 +122,8 @@ for (const seg of wheel.querySelectorAll(".seg")) {
 
 // Reset the hub each time the wheel is reopened.
 window.addEventListener("focus", () => {
-  hubText.textContent = "palet";
-  hubText.classList.remove("msg");
-  hubText.style.fill = "";
+  hubText.textContent = "";
+  logo.style.display = "";
 });
 
 window.addEventListener("keydown", (e) => {
