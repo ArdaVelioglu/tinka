@@ -13,6 +13,8 @@ A global hotkey opens a small, frameless, transparent, always-on-top **radial wh
 2. **Region**: drag a rectangle on screen to see that area's dominant-color palette.
 3. **Image**: drop an image file onto the segment (or use an image from the clipboard) to see its palette.
 
+The hotkey is **Ctrl+Alt+C**, which toggles the wheel; Esc also hides it. It is registered in `src-tauri/src/lib.rs`. The wheel is the `main` window, which starts hidden.
+
 Results appear as a small card with color swatches and hex codes. Clicking a swatch copies its hex.
 
 ## Rules
@@ -21,7 +23,7 @@ Results appear as a small card with color swatches and hex codes. Clicking a swa
 
 ## Steps
 1. [x] Scaffold + runs
-2. [ ] Hotkey opens a transparent wheel window at the cursor
+2. [x] Hotkey opens a transparent wheel window at the cursor
 3. [ ] Wheel UI with 3 hoverable segments
 4. [ ] Picker mode
 5. [ ] Region mode + palette algorithm
