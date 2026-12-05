@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.gif" alt="Tinka opening, selecting Region, and showing a palette card" width="860">
+  <img src="docs/images/hero.gif" alt="Tinka demo: opening the wheel, picking a pixel, dragging over a region and copying a color from the palette card" width="860">
 </p>
 
 <p align="center"><a href="https://github.com/ArdaVelioglu/tinka/releases/latest"><b>Download for Windows</b></a> · <a href="#install">Install notes</a></p>
